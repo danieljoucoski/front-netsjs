@@ -1,3 +1,6 @@
+if (window.location.pathname.endsWith('index.html') && !localStorage.getItem('token')) {
+    window.location.href = 'login.html';
+}
 
 function abrirTab(index) {
     document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
@@ -36,10 +39,12 @@ function formatarResposta(resultado) {
     return html;
 }
 
+
 async function cadastrarAluno() {
     const dados = {
         nome: document.getElementById("aluno_nome").value,
         email: document.getElementById("aluno_email").value,
+        senha: document.getElementById("senha").value,
         matricula: document.getElementById("aluno_matricula").value,
         dataNascimento: document.getElementById("aluno_dataNascimento").value
     };
@@ -134,4 +139,66 @@ if (window.location.pathname.endsWith('index.html') && localStorage.getItem('tok
     } else {
         listarAlunos();
     }
+}
+
+
+async function login() {
+    const dados = {
+        email: document.getElementById("email").value,
+        senha: document.getElementById("senha").value
+    }
+
+    try {
+        const res = await fetch("http://localhost:3000/alunos/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dados)
+        });
+
+        const resultado = await res.json();
+        if (resultado.token) {
+            localStorage.setItem("token", resultado.token);
+            window.location.href = "index.html";
+        } else {
+            alert("Login inválido!");
+        }
+    } catch (erro) {
+        alert("Falha na comunicação com o servidor.");
+    }
+}
+
+async function cadastrarUsuario() {
+    const dados = {
+        nome: document.getElementById("aluno_nome").value,
+        email: document.getElementById("aluno_email").value,
+        senha: document.getElementById("senha").value,
+        matricula: document.getElementById("aluno_matricula").value,
+        dataNascimento: document.getElementById("aluno_dataNascimento").value
+    }
+
+    try {
+        const res = await fetch("http://localhost:3000/alunos", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dados)
+        });
+
+        const resultado = await res.json();
+        if (resultado.token) {
+            localStorage.setItem("token", resultado.token);
+            window.location.href = "index.html";
+        } else {
+            alert("Cadastro inválido!");
+        }
+    } catch (erro) {
+    }
+}
+
+function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'login.html';
 }
